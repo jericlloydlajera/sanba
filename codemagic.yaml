@@ -1,0 +1,37 @@
+# Codemagic builds Sanba on a cloud Mac and uploads it to TestFlight.
+# Before the first build, replace the two values marked CHANGE ME.
+workflows:
+  sanba-ios-testflight:
+    name: Sanba iOS to TestFlight
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Sanba ASC Key        # CHANGE ME if you named your API key differently in Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: ph.jeric.sanba
+      vars:
+        APP_STORE_APPLE_ID: 0000000000        # CHANGE ME: App Store Connect > your app > App Information > Apple ID
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Set up code signing
+        script: |
+          xcode-project use-profiles --custom-export-options='{"testFlightInternalTestingOnly": true}'
+      - name: Increment build number
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          agvtool new-version -all $((LATEST + 1))
+      - name: Build IPA
+        script: xcode-project build-ipa --project "Sanba.xcodeproj" --scheme "Sanba"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
