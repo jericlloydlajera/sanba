@@ -1,6 +1,26 @@
 # Codemagic builds Sanba on a cloud Mac and uploads it to TestFlight.
 # Before the first build, replace the two values marked CHANGE ME.
 workflows:
+  sanba-compile-check:
+    name: Sanba compile check (no Apple account needed)
+    max_build_duration: 20
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Compile without signing
+        script: |
+          xcodebuild build -project Sanba.xcodeproj -scheme Sanba \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO | tee /tmp/compile.log
+          exit ${PIPESTATUS[0]}
+    artifacts:
+      - /tmp/compile.log
+
   sanba-ios-testflight:
     name: Sanba iOS to TestFlight
     max_build_duration: 30
