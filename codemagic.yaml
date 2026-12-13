@@ -32,7 +32,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: ph.jeric.sanba
       vars:
-        APP_STORE_APPLE_ID: 0000000000        # CHANGE ME: App Store Connect > your app > App Information > Apple ID
+        APP_STORE_APPLE_ID: 6846680884        # CHANGE ME: App Store Connect > your app > App Information > Apple ID
       xcode: latest
     scripts:
       - name: Install XcodeGen
