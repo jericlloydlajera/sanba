@@ -29,6 +29,7 @@ struct TagDetailView: View {
                         spec("NDEF", tag.ndefStatus)
                     }
 
+                    if !tag.isQR {
                     VStack(alignment: .leading, spacing: 4) {
                         label("SERIAL NUMBER (UID)")
                         Text(tag.uid)
@@ -37,9 +38,10 @@ struct TagDetailView: View {
                             .textSelection(.enabled)
                     }
                     .padding(12).frame(maxWidth: .infinity, alignment: .leading).card()
+                    }
 
                     VStack(alignment: .leading, spacing: 10) {
-                        label("NDEF RECORDS (\(tag.records.count))")
+                        label(tag.isQR ? "QR CONTENT" : "NDEF RECORDS (\(tag.records.count))")
                         if tag.records.isEmpty {
                             Text("No NDEF records on this tag.").font(.caption).foregroundColor(.cocoa700)
                         }
@@ -60,9 +62,11 @@ struct TagDetailView: View {
                     .padding(12).frame(maxWidth: .infinity, alignment: .leading).card()
 
                     HStack(spacing: 10) {
-                        actionButton("Copy UID", filled: true) { copy(tag.uid, "UID copied") }
+                        if !tag.isQR {
+                            actionButton("Copy UID", filled: true) { copy(tag.uid, "UID copied") }
+                        }
                         if let first = tag.records.first, !first.value.isEmpty {
-                            actionButton("Copy Payload", filled: false) { copy(first.value, "Payload copied") }
+                            actionButton(tag.isQR ? "Copy Content" : "Copy Payload", filled: tag.isQR) { copy(first.value, "Payload copied") }
                         }
                     }
                     if let url = tag.openableURL {

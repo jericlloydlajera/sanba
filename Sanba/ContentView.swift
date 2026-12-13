@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var reader: NFCReader
+    @State private var showQR = false
 
     var body: some View {
         ScrollView {
@@ -25,6 +26,9 @@ struct ContentView: View {
         .sheet(item: $reader.selected) { tag in
             TagDetailView(tag: tag)
         }
+        .fullScreenCover(isPresented: $showQR) {
+            QRScanSheet { text in reader.addQR(text) }
+        }
     }
 
     private var header: some View {
@@ -32,7 +36,7 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Text("Sanba").font(.system(size: 28, weight: .heavy)).foregroundColor(.cocoa900)
-                    Text("CORE NFC")
+                    Text("NFC + QR")
                         .font(.system(size: 10, weight: .bold))
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Color.cream200).foregroundColor(.tangerine600)
@@ -49,7 +53,7 @@ struct ContentView: View {
         VStack(spacing: 10) {
             MascotView(size: 120)
             Text("Tap & Discover Tags").font(.headline).foregroundColor(.cocoa900)
-            Text("Tap Scan, then hold the top edge of your iPhone near an NFC tag, card or sticker.")
+            Text("Scan an NFC tag with the top edge of your iPhone, or scan a QR code with the camera.")
                 .font(.caption).foregroundColor(.cocoa700.opacity(0.85))
                 .multilineTextAlignment(.center).frame(maxWidth: 260)
             Button(action: reader.beginScan) {
@@ -62,6 +66,22 @@ struct ContentView: View {
             }
             .disabled(!reader.isAvailable)
             .padding(.top, 8)
+
+            Button {
+                if QRScannerView.isAvailable {
+                    reader.lastError = nil
+                    showQR = true
+                } else {
+                    reader.lastError = "Camera scanning is not available. Check Settings > Sanba > Camera."
+                }
+            } label: {
+                Label("Scan QR Code", systemImage: "qrcode.viewfinder")
+                    .font(.subheadline.weight(.bold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 15)
+                    .background(Color.white).foregroundColor(.tangerine600)
+                    .clipShape(Capsule())
+                    .overlay(Capsule().stroke(Color.tangerine400, lineWidth: 1.5))
+            }
         }
         .padding(24)
         .frame(maxWidth: .infinity)

@@ -16,6 +16,7 @@ struct ScannedTag: Identifiable, Hashable {
     var writable: Bool = false
     var ndefStatus: String = "Not checked"
     var records: [NDEFRecordInfo] = []
+    var isQR: Bool = false
 
     var title: String {
         if let first = records.first, !first.value.isEmpty {
@@ -28,8 +29,10 @@ struct ScannedTag: Identifiable, Hashable {
     var icon: String {
         guard let first = records.first else { return "🏷️" }
         let t = first.type.lowercased()
-        if t.contains("uri") || first.value.hasPrefix("http") { return "🔗" }
+        if t.contains("uri") || t.contains("link") || first.value.hasPrefix("http") { return "🔗" }
         if t.contains("vcard") { return "🍊" }
+        if t.contains("phone") { return "📞" }
+        if t.contains("email") { return "✉️" }
         if t.contains("wsc") || t.contains("wifi") { return "📶" }
         if t.contains("text") { return "📝" }
         return "📡"

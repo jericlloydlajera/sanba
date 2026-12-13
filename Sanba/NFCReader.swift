@@ -22,6 +22,15 @@ final class NFCReader: NSObject, ObservableObject {
         session?.begin()
     }
 
+    /// Adds a QR code result to the same history as NFC scans.
+    func addQR(_ text: String) {
+        let item = ScannedTag(uid: "QR Code", chipType: "QR Code", tech: "Camera (VisionKit)",
+                              memory: "\(text.utf8.count) bytes", writable: false,
+                              ndefStatus: "Not applicable", records: [QRParser.record(for: text)], isQR: true)
+        history.insert(item, at: 0)
+        selected = item
+    }
+
     // MARK: - Reading
 
     private func read(_ tag: NFCTag, in session: NFCTagReaderSession) {
