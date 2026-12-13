@@ -6,7 +6,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.0"
+    MARKETING_VERSION: "1.1.0"
     CURRENT_PROJECT_VERSION: "1"
     VERSIONING_SYSTEM: apple-generic
 targets:
@@ -25,6 +25,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiredDeviceCapabilities: [arm64, nfc]
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Sanba uses the camera to scan QR codes.
         NFCReaderUsageDescription: Sanba uses NFC to read tags, cards and stickers you hold near your iPhone.
         com.apple.developer.nfc.readersession.iso7816.select-identifiers:
           - D2760000850101
